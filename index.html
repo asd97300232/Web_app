@@ -3,395 +3,232 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>DISC 人格特質測驗</title>
+    <title>DISC 極簡紀錄版</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
-        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: #f3f4f6; }
-        
-        /* Custom Checkbox Styling */
-        .check-circle {
-            width: 24px;
-            height: 24px;
-            border-radius: 50%;
-            border: 2px solid #cbd5e1;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: all 0.2s;
-            margin: 0 auto;
+        body { font-family: sans-serif; background-color: #f8fafc; }
+        .opt-btn {
+            padding: 6px 0; font-size: 11px; font-weight: bold;
+            border: 1px solid #e2e8f0; border-radius: 6px;
+            text-align: center; transition: all 0.2s; color: #94a3b8; cursor: pointer;
         }
-
-        /* Most Column Active State */
-        .row-selected-most .check-most {
-            background-color: #22c55e;
-            border-color: #22c55e;
-            color: white;
-        }
-        .row-selected-most .check-most::after {
-            content: '✔';
-            font-size: 14px;
-        }
-
-        /* Least Column Active State */
-        .row-selected-least .check-least {
-            background-color: #ef4444;
-            border-color: #ef4444;
-            color: white;
-        }
-        .row-selected-least .check-least::after {
-            content: '✔';
-            font-size: 14px;
-        }
-
-        /* Row Highlighting */
-        .bg-most-light { background-color: #f0fdf4; }
-        .bg-least-light { background-color: #fef2f2; }
+        .is-most { background-color: #22c55e !important; color: white !important; border-color: #22c55e !important; }
+        .is-least { background-color: #ef4444 !important; color: white !important; border-color: #ef4444 !important; }
+        .summary-tag { font-size: 11px; padding: 1px 4px; border-radius: 3px; font-weight: bold; margin-left: 2px; }
+        .tag-m { background-color: #dcfce7; color: #166534; }
+        .tag-l { background-color: #fee2e2; color: #991b1b; }
     </style>
 </head>
-<body class="pb-24">
+<body class="pb-28">
 
-    <div class="bg-white shadow-sm sticky top-0 z-50 px-4 py-3 flex justify-between items-center border-b">
-        <div class="flex flex-col">
-            <h1 class="text-lg font-bold text-gray-800">DISC 測驗</h1>
-            <span class="text-xs text-gray-500">請憑直覺回答</span>
-        </div>
-        <div class="text-sm font-medium bg-blue-50 text-blue-700 px-3 py-1 rounded-full border border-blue-100">
-            進度: <span id="progress-text">0/24</span>
-        </div>
+    <div class="bg-white/90 backdrop-blur sticky top-0 z-50 border-b px-4 py-3 flex justify-between items-center shadow-sm">
+        <h1 class="font-bold text-slate-800">DISC 測驗紀錄</h1>
+        <span id="progress-text" class="text-xs font-mono bg-blue-50 text-blue-600 px-2 py-1 rounded border border-blue-100">0/24</span>
     </div>
 
-    <div class="max-w-xl mx-auto p-4" id="intro-screen">
-        <div class="bg-blue-600 rounded-xl shadow-lg p-6 text-white mb-2">
-            <h2 class="text-lg font-bold mb-2">作答說明</h2>
-            <p class="text-sm opacity-90 leading-relaxed">
-                每一題有四個形容詞。請在每一題中：<br>
-                1. 在 <span class="font-bold text-green-300">最符合</span> 的欄位選一個。<br>
-                2. 在 <span class="font-bold text-red-300">最不符</span> 的欄位選一個。<br>
-                <span class="text-xs mt-2 block opacity-75">* 同一行不能同時選兩個。</span>
-            </p>
-        </div>
-    </div>
-
-    <div class="max-w-xl mx-auto px-3 space-y-6" id="quiz-container">
-        </div>
-
-    <div class="fixed bottom-0 left-0 right-0 bg-white border-t p-4 z-40 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)]">
-        <div class="max-w-xl mx-auto">
-            <button onclick="calculateScore()" id="submit-btn" disabled class="w-full bg-gray-300 text-white font-bold py-3 rounded-xl shadow transition-all text-lg disabled:opacity-70 disabled:cursor-not-allowed">
-                請完成所有題目
-            </button>
-        </div>
-    </div>
-
-    <div id="result-modal" class="fixed inset-0 bg-black bg-opacity-60 z-50 hidden flex items-center justify-center p-4 backdrop-blur-sm">
-        <div class="bg-white rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl">
-            <div class="bg-gray-800 text-white p-4 sticky top-0 flex justify-between items-center z-10">
-                <h3 class="text-lg font-bold">測驗結果分析</h3>
-                <button onclick="closeModal()" class="text-gray-400 hover:text-white text-2xl leading-none">&times;</button>
+    <div class="max-w-md mx-auto p-3">
+        <div class="text-[10px] text-slate-400 mb-4 text-center">每一題選擇最符合和最不符合的形容詞各一個<span class="text-green-600">M (最符合)</span> 或 <span class="text-red-500">L (最不符)</span></div>
+        
+        <div id="quiz-container" class="space-y-3">
             </div>
-            
+    </div>
+
+    <div class="max-w-md mx-auto p-4">
+        <div id="quiz-container" class="space-y-4"></div>
+    </div>
+
+    <div class="fixed bottom-0 inset-x-0 p-4 bg-white/90 border-t z-40">
+        <button onclick="calculateScore()" id="submit-btn" disabled class="max-w-md mx-auto w-full py-3 rounded-xl bg-slate-200 text-slate-400 font-bold transition-all">
+            請完成所有題目
+        </button>
+    </div>
+
+    <div id="result-modal" class="fixed inset-0 bg-black/70 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl">
             <div class="p-6">
-                <div class="text-center mb-8">
-                    <p class="text-gray-500 text-sm uppercase tracking-wide mb-1">您的主要特質</p>
-                    <h2 id="primary-type" class="text-4xl font-extrabold text-blue-600 mb-2">-</h2>
-                    <p id="primary-desc" class="text-gray-600 text-sm px-4"></p>
+                <div class="flex justify-between items-start mb-4">
+                    <h2 class="text-xl font-bold text-slate-800">分析報告</h2>
+                    <button onclick="closeModal()" class="text-slate-400 text-2xl">&times;</button>
                 </div>
 
-                <div class="relative h-60 w-full mb-8">
-                    <canvas id="resultChart"></canvas>
+                <div class="text-center bg-blue-50 rounded-2xl py-6 mb-6">
+                    <p class="text-xs text-blue-400 uppercase tracking-widest font-bold">主要人格</p>
+                    <h3 id="primary-type" class="text-6xl font-black text-blue-600 my-1">-</h3>
+                    <p id="primary-desc" class="text-xs text-slate-500 px-6"></p>
                 </div>
 
-                <div class="bg-gray-50 rounded-xl overflow-hidden border border-gray-100 mb-6">
-                    <table class="w-full text-sm text-center">
-                        <thead class="bg-gray-100 text-gray-600">
-                            <tr>
-                                <th class="py-3 font-semibold">類型</th>
-                                <th class="py-3 text-green-600">最符合</th>
-                                <th class="py-3 text-red-600">最不符</th>
-                                <th class="py-3 text-gray-800">淨分</th>
-                            </tr>
-                        </thead>
-                        <tbody id="score-table-body" class="divide-y divide-gray-200">
-                            </tbody>
-                    </table>
+                <div class="h-56 mb-8"><canvas id="resultChart"></canvas></div>
+
+                <div class="mb-8">
+                    <h4 class="text-sm font-bold text-slate-700 mb-3 flex items-center">
+                        <span class="w-1 h-4 bg-blue-500 rounded-full mr-2"></span>作答明細紀錄
+                    </h4>
+                    <div id="answer-summary" class="bg-slate-50 rounded-xl p-4 text-xs leading-relaxed text-slate-600 space-y-2 border border-slate-100">
+                        </div>
                 </div>
 
-                <button onclick="resetQuiz()" class="w-full py-3 text-gray-500 font-medium hover:bg-gray-100 rounded-lg transition">
-                    重新測驗
-                </button>
+                <button onclick="location.reload()" class="w-full py-3 bg-slate-100 hover:bg-slate-200 rounded-xl text-slate-600 font-bold transition">重新測驗</button>
             </div>
         </div>
     </div>
 
     <script>
-        // Data Structure
         const questions = [
-            { id: 1, options: [{ t: "仁慈心腸的", v: "S" }, { t: "有說服力的", v: "I" }, { t: "謙虛的", v: "C" }, { t: "有創意的", v: "D" }] },
-            { id: 2, options: [{ t: "有魅力的", v: "I" }, { t: "誠實的", v: "C" }, { t: "固執的", v: "D" }, { t: "親切的", v: "S" }] },
-            { id: 3, options: [{ t: "被動的", v: "S" }, { t: "有膽量的", v: "D" }, { t: "忠實的", v: "C" }, { t: "活潑的", v: "I" }] },
-            { id: 4, options: [{ t: "開明的", v: "C" }, { t: "熱心助人的", v: "S" }, { t: "堅決的", v: "D" }, { t: "開朗的", v: "I" }] },
-            { id: 5, options: [{ t: "幽默的", v: "I" }, { t: "精確的", v: "C" }, { t: "大膽的", v: "D" }, { t: "性情溫和的", v: "S" }] },
-            { id: 6, options: [{ t: "好競爭的", v: "D" }, { t: "體貼的", v: "S" }, { t: "快樂的", v: "I" }, { t: "和諧的", v: "C" }] },
-            { id: 7, options: [{ t: "一絲不苟的", v: "C" }, { t: "順從的", v: "S" }, { t: "支配的", v: "D" }, { t: "富想像力的", v: "I" }] },
-            { id: 8, options: [{ t: "無畏的", v: "D" }, { t: "情緒化的", v: "I" }, { t: "順從的", v: "S" }, { t: "害羞的", v: "C" }] },
-            { id: 9, options: [{ t: "善交際的", v: "I" }, { t: "寬容的", v: "S" }, { t: "自立的", v: "D" }, { t: "自制的", v: "C" }] },
-            { id: 10, options: [{ t: "好冒險的", v: "D" }, { t: "接納的", v: "S" }, { t: "友善的", v: "I" }, { t: "溫和的", v: "C" }] },
-            { id: 11, options: [{ t: "健談的", v: "I" }, { t: "謹慎的", v: "C" }, { t: "傳統的", v: "S" }, { t: "果斷的", v: "D" }] },
-            { id: 12, options: [{ t: "優雅的", v: "C" }, { t: "大膽的", v: "D" }, { t: "圓融的", v: "S" }, { t: "滿足的", v: "I" }] },
-            { id: 13, options: [{ t: "果斷的", v: "D" }, { t: "熱情的", v: "I" }, { t: "隨和的", v: "S" }, { t: "憂慮的", v: "C" }] },
-            { id: 14, options: [{ t: "謹慎的", v: "C" }, { t: "不屈不撓的", v: "D" }, { t: "有影響力的", v: "I" }, { t: "本性和善的", v: "S" }] },
-            { id: 15, options: [{ t: "變通的", v: "I" }, { t: "積極的", v: "D" }, { t: "和諧的", v: "S" }, { t: "有活力的", v: "I" }] },
-            { id: 16, options: [{ t: "樂觀的", v: "I" }, { t: "具同情心的", v: "S" }, { t: "耐心的", v: "C" }, { t: "嚴格要求的", v: "D" }] },
-            { id: 17, options: [{ t: "節制的", v: "C" }, { t: "寬大的", v: "S" }, { t: "生氣蓬勃的", v: "I" }, { t: "胸懷大志的", v: "D" }] },
-            { id: 18, options: [{ t: "受尊敬的", v: "C" }, { t: "善良的", v: "S" }, { t: "敏感的", v: "I" }, { t: "有推動力的", v: "D" }] },
-            { id: 19, options: [{ t: "有禮貌的", v: "C" }, { t: "帶頭的", v: "D" }, { t: "有自信的", v: "I" }, { t: "為人著想的", v: "S" }] },
-            { id: 20, options: [{ t: "積極的", v: "D" }, { t: "適應力佳的", v: "C" }, { t: "輕鬆的", v: "I" }, { t: "無憂無慮的", v: "S" }] },
-            { id: 21, options: [{ t: "信任別人的", v: "I" }, { t: "滿足的", v: "S" }, { t: "正面的", v: "D" }, { t: "和平的", v: "C" }] },
-            { id: 22, options: [{ t: "有人緣的", v: "I" }, { t: "有修養的", v: "C" }, { t: "精力旺盛的", v: "D" }, { t: "寬容的", v: "S" }] },
-            { id: 23, options: [{ t: "有熱誠的", v: "I" }, { t: "精確的", v: "C" }, { t: "坦率直言的", v: "D" }, { t: "猶豫的", v: "S" }] },
-            { id: 24, options: [{ t: "沒耐心的", v: "D" }, { t: "友善的", v: "I" }, { t: "受歡迎的", v: "S" }, { t: "有條不紊的", v: "C" }] }
+            { id: 1, options: [{ t: "仁慈心腸", v: "S" }, { t: "有說服力", v: "I" }, { t: "謙虛好學", v: "C" }, { t: "創意無限", v: "D" }] },
+            { id: 2, options: [{ t: "魅力十足", v: "I" }, { t: "誠實可靠", v: "C" }, { t: "堅持己見", v: "D" }, { t: "親切友善", v: "S" }] },
+            { id: 3, options: [{ t: "處事被動", v: "S" }, { t: "充滿膽識", v: "D" }, { t: "忠誠可靠", v: "C" }, { t: "活潑開朗", v: "I" }] },
+            { id: 4, options: [{ t: "開明大方", v: "C" }, { t: "熱心助人", v: "S" }, { t: "堅決果斷", v: "D" }, { t: "樂觀愉快", v: "I" }] },
+            { id: 5, options: [{ t: "幽默風趣", v: "I" }, { t: "精確細心", v: "C" }, { t: "勇於冒險", v: "D" }, { t: "溫和穩定", v: "S" }] },
+            { id: 6, options: [{ t: "好勝心強", v: "D" }, { t: "體貼周到", v: "S" }, { t: "快樂知足", v: "I" }, { t: "尋求和諧", v: "C" }] },
+            { id: 7, options: [{ t: "一絲不苟", v: "C" }, { t: "順從聽話", v: "S" }, { t: "掌控力強", v: "D" }, { t: "想像力豐", v: "I" }] },
+            { id: 8, options: [{ t: "勇敢無畏", v: "D" }, { t: "感性多情", v: "I" }, { t: "隨遇而安", v: "S" }, { t: "害羞內斂", v: "C" }] },
+            { id: 9, options: [{ t: "善於交際", v: "I" }, { t: "寬厚待人", v: "S" }, { t: "獨立自強", v: "D" }, { t: "自律節制", v: "C" }] },
+            { id: 10, options: [{ t: "愛好挑戰", v: "D" }, { t: "容易接納", v: "S" }, { t: "熱情友善", v: "I" }, { t: "溫潤如玉", v: "C" }] },
+            { id: 11, options: [{ t: "健談愛笑", v: "I" }, { t: "謹慎思考", v: "C" }, { t: "保守穩重", v: "S" }, { t: "行事果斷", v: "D" }] },
+            { id: 12, options: [{ t: "優雅有禮", v: "C" }, { t: "大膽前進", v: "D" }, { t: "圓融大度", v: "S" }, { t: "知足常樂", v: "I" }] },
+            { id: 13, options: [{ t: "決策迅速", v: "D" }, { t: "充滿熱忱", v: "I" }, { t: "隨和好處", v: "S" }, { t: "居安思危", v: "C" }] },
+            { id: 14, options: [{ t: "細心謹慎", v: "C" }, { t: "不屈不撓", v: "D" }, { t: "影響力大", v: "I" }, { t: "本性善良", v: "S" }] },
+            { id: 15, options: [{ t: "變通性強", v: "I" }, { t: "積極進取", v: "D" }, { t: "和諧平穩", v: "S" }, { t: "朝氣蓬勃", v: "I" }] },
+            { id: 16, options: [{ t: "樂觀向上", v: "I" }, { t: "富有憐憫", v: "S" }, { t: "有耐性者", v: "C" }, { t: "要求嚴格", v: "D" }] },
+            { id: 17, options: [{ t: "生活節制", v: "C" }, { t: "寬容大量", v: "S" }, { t: "熱力四射", v: "I" }, { t: "志向遠大", v: "D" }] },
+            { id: 18, options: [{ t: "受人敬重", v: "C" }, { t: "善良淳樸", v: "S" }, { t: "觀察敏銳", v: "I" }, { t: "推動者型", v: "D" }] },
+            { id: 19, options: [{ t: "禮貌周全", v: "C" }, { t: "帶頭領軍", v: "D" }, { t: "充滿自信", v: "I" }, { t: "體貼入微", v: "S" }] },
+            { id: 20, options: [{ t: "勇往直前", v: "D" }, { t: "適應力強", v: "C" }, { t: "輕鬆自在", v: "I" }, { t: "無憂無慮", v: "S" }] },
+            { id: 21, options: [{ t: "信任他人", v: "I" }, { t: "內心知足", v: "S" }, { t: "積極正面", v: "D" }, { t: "愛好和平", v: "C" }] },
+            { id: 22, options: [{ t: "人緣極佳", v: "I" }, { t: "涵養深厚", v: "C" }, { t: "精力充沛", v: "D" }, { t: "寬容包忍", v: "S" }] },
+            { id: 23, options: [{ t: "富有誠意", v: "I" }, { t: "處事精確", v: "C" }, { t: "坦率直接", v: "D" }, { t: "猶豫不決", v: "S" }] },
+            { id: 24, options: [{ t: "缺乏耐性", v: "D" }, { t: "友好和藹", v: "I" }, { t: "受歡迎者", v: "S" }, { t: "條理分明", v: "C" }] }
         ];
 
-        let answers = new Array(questions.length).fill(null).map(() => ({ most: null, least: null }));
-
-        // Type Descriptions
-        const typeDescriptions = {
-            D: "支配型 (Dominance)：結果導向、自信、堅決、喜歡挑戰。",
-            I: "影響型 (Influence)：樂觀、熱情、善於交際、喜歡互動。",
-            S: "穩健型 (Steadiness)：合作、耐心、忠誠、喜歡穩定。",
-            C: "分析型 (Compliance)：精確、謹慎、高標準、重視細節。"
-        };
+        let answers = new Array(24).fill(null).map(() => ({ most: null, least: null }));
 
         function init() {
             const container = document.getElementById('quiz-container');
-            container.innerHTML = '';
-
-            questions.forEach((q, idx) => {
-                const el = document.createElement('div');
-                el.className = 'bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden';
-                el.innerHTML = `
-                    <div class="bg-gray-50 px-4 py-3 border-b border-gray-100 flex items-center justify-between">
-                        <span class="font-bold text-gray-700">第 ${q.id} 題</span>
-                        <div id="status-${idx}" class="text-xs font-medium text-gray-400">未完成</div>
+            questions.forEach((q, qIdx) => {
+                const card = document.createElement('div');
+                card.className = "bg-white border border-slate-200 rounded-xl p-4 shadow-sm";
+                card.innerHTML = `
+                    <div class="flex justify-between items-center mb-3">
+                        <span class="text-[10px] font-black text-slate-300 uppercase tracking-tighter">Question ${q.id}</span>
                     </div>
-                    <div class="p-2">
-                        <table class="w-full">
-                            <thead>
-                                <tr class="text-xs text-gray-400">
-                                    <th class="text-left font-normal py-2 pl-2 w-1/2">形容詞</th>
-                                    <th class="font-normal py-2 text-green-600">最符合</th>
-                                    <th class="font-normal py-2 text-red-600">最不符</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                ${q.options.map((opt, optIdx) => `
-                                    <tr id="row-${idx}-${optIdx}" class="border-b last:border-0 border-gray-50 transition-colors duration-200">
-                                        <td class="py-3 pl-2 text-gray-800 font-medium text-sm md:text-base cursor-pointer" onclick="autoSelect(${idx}, ${optIdx})">
-                                            ${opt.t}
-                                        </td>
-                                        <td class="text-center cursor-pointer" onclick="handleSelection(${idx}, ${optIdx}, 'most')">
-                                            <div id="check-m-${idx}-${optIdx}" class="check-circle check-most"></div>
-                                        </td>
-                                        <td class="text-center cursor-pointer" onclick="handleSelection(${idx}, ${optIdx}, 'least')">
-                                            <div id="check-l-${idx}-${optIdx}" class="check-circle check-least"></div>
-                                        </td>
-                                    </tr>
-                                `).join('')}
-                            </tbody>
-                        </table>
+                    <div class="grid grid-cols-4 gap-3">
+                        ${q.options.map((opt, oIdx) => `
+                            <div class="flex flex-col">
+                                <div class="text-[11px] text-slate-600 font-bold text-center h-8 flex items-center justify-center leading-tight mb-2">${opt.t}</div>
+                                <div class="flex flex-col gap-1.5">
+                                    <div id="m-${qIdx}-${oIdx}" onclick="handleSelection(${qIdx}, ${oIdx}, 'most')" class="opt-btn">M</div>
+                                    <div id="l-${qIdx}-${oIdx}" onclick="handleSelection(${qIdx}, ${oIdx}, 'least')" class="opt-btn">L</div>
+                                </div>
+                            </div>
+                        `).join('')}
                     </div>
                 `;
-                container.appendChild(el);
+                container.appendChild(card);
             });
-            updateProgress();
         }
 
-        // Logic to handle tapping the text (optional Quality of Life)
-        function autoSelect(qIdx, optIdx) {
-            // If user clicks text, we don't know if they mean most or least, 
-            // so we do nothing to avoid confusion, or you could default to 'most'.
-            // For now, let's keep it strictly on columns as requested.
-        }
-
-        function handleSelection(qIdx, optIdx, type) {
-            const current = answers[qIdx];
-            const otherType = type === 'most' ? 'least' : 'most';
-
-            // 1. If clicking the same option that is already selected for this type, deselect it (toggle)
-            if (current[type] === optIdx) {
-                current[type] = null;
-            } else {
-                // 2. Set new selection
-                current[type] = optIdx;
-                
-                // 3. Conflict Check: Can't be Most AND Least on same row
-                if (current[otherType] === optIdx) {
-                    current[otherType] = null;
-                }
+        function handleSelection(qIdx, oIdx, type) {
+            const ans = answers[qIdx];
+            const other = type === 'most' ? 'least' : 'most';
+            if (ans[type] === oIdx) ans[type] = null;
+            else {
+                ans[type] = oIdx;
+                if (ans[other] === oIdx) ans[other] = null;
             }
-            
-            answers[qIdx] = current;
             updateUI(qIdx);
-            updateProgress();
+            updateStatus();
         }
 
         function updateUI(qIdx) {
             const ans = answers[qIdx];
-            const statusEl = document.getElementById(`status-${qIdx}`);
-            
-            // Update Rows
             for(let i=0; i<4; i++) {
-                const row = document.getElementById(`row-${qIdx}-${i}`);
-                const checkM = document.getElementById(`check-m-${qIdx}-${i}`);
-                const checkL = document.getElementById(`check-l-${qIdx}-${i}`);
-
-                // Reset classes
-                row.classList.remove('row-selected-most', 'row-selected-least', 'bg-most-light', 'bg-least-light');
-
-                // Apply Active Logic
-                if (ans.most === i) {
-                    row.classList.add('row-selected-most', 'bg-most-light');
-                }
-                if (ans.least === i) {
-                    row.classList.add('row-selected-least', 'bg-least-light');
-                }
-            }
-
-            // Update Header Status
-            if (ans.most !== null && ans.least !== null) {
-                statusEl.innerText = "已完成";
-                statusEl.className = "text-xs font-bold text-green-600";
-            } else {
-                statusEl.innerText = "未完成";
-                statusEl.className = "text-xs font-medium text-gray-400";
+                document.getElementById(`m-${qIdx}-${i}`).className = `opt-btn ${ans.most === i ? 'is-most' : ''}`;
+                document.getElementById(`l-${qIdx}-${i}`).className = `opt-btn ${ans.least === i ? 'is-least' : ''}`;
             }
         }
 
-        function updateProgress() {
-            const completed = answers.filter(a => a.most !== null && a.least !== null).length;
-            const total = questions.length;
-            document.getElementById('progress-text').innerText = `${completed}/${total}`;
-            
+        function updateStatus() {
+            const done = answers.filter(a => a.most !== null && a.least !== null).length;
+            document.getElementById('progress-text').innerText = `${done}/24`;
             const btn = document.getElementById('submit-btn');
-            if (completed === total) {
+            if(done === 24) {
                 btn.disabled = false;
-                btn.innerHTML = "查看分析結果";
-                btn.classList.remove('bg-gray-300', 'text-gray-500');
-                btn.classList.add('bg-blue-600', 'text-white', 'hover:bg-blue-700');
+                btn.innerText = "完成測驗，看結果分析";
+                btn.className = "max-w-md mx-auto w-full py-3 rounded-xl bg-blue-600 text-white font-bold shadow-lg cursor-pointer";
             } else {
                 btn.disabled = true;
-                btn.innerHTML = `請完成所有題目 (${completed}/${total})`;
-                btn.classList.remove('bg-blue-600', 'text-white', 'hover:bg-blue-700');
-                btn.classList.add('bg-gray-300', 'text-white');
+                btn.innerText = `尚未完成 (${done}/24)`;
+                btn.className = "max-w-md mx-auto w-full py-3 rounded-xl bg-slate-200 text-slate-400 font-bold";
             }
         }
 
         function calculateScore() {
-            let scores = { D: {m:0, l:0}, I: {m:0, l:0}, S: {m:0, l:0}, C: {m:0, l:0} };
+            let s = { D: {m:0, l:0}, I: {m:0, l:0}, S: {m:0, l:0}, C: {m:0, l:0} };
+            let summaryHTML = "";
 
             answers.forEach((ans, idx) => {
-                if (ans.most !== null) {
-                    const type = questions[idx].options[ans.most].v;
-                    scores[type].m++;
-                }
-                if (ans.least !== null) {
-                    const type = questions[idx].options[ans.least].v;
-                    scores[type].l++;
-                }
+                s[questions[idx].options[ans.most].v].m++;
+                s[questions[idx].options[ans.least].v].l++;
+                
+                // 建立明細紀錄 HTML
+                let line = `<div class="pb-1 border-b border-slate-200/50 last:border-0"><span class="text-slate-400 mr-2">Q${idx+1}</span>`;
+                if (idx < 9)  line += `&nbsp;&nbsp;`;
+                questions[idx].options.forEach((opt, oIdx) => {
+                    line += `<span class="mr-2">${opt.t}`;
+                    if (ans.most === oIdx) {
+                        line += `<span class="summary-tag tag-m">M</span>`;
+                    } else if (ans.least === oIdx) {
+                        line += `<span class="summary-tag tag-l">L</span>`;
+                    } else {
+                        line += `<span class="summary-tag invisible">M</span>`;
+                    }
+                    line += `</span>`;
+                });
+                line += `</div>`;
+                summaryHTML += line;
             });
 
-            showResults(scores);
+            document.getElementById('answer-summary').innerHTML = summaryHTML;
+            showResults(s);
         }
-
-        let chartInstance = null;
 
         function showResults(scores) {
-            const modal = document.getElementById('result-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-
             const types = ['D', 'I', 'S', 'C'];
-            
-            // Calculate Net Scores for primary type detection
-            const netScores = types.map(t => scores[t].m - scores[t].l);
-            
-            // Find dominant type
-            let maxVal = -100;
-            let maxType = '';
-            types.forEach((t, i) => {
-                if(netScores[i] > maxVal) {
-                    maxVal = netScores[i];
-                    maxType = t;
-                }
-            });
+            const net = types.map(t => scores[t].m - scores[t].l);
+            const maxType = types[net.indexOf(Math.max(...net))];
+            const descriptions = {
+                D: "支配型：行動力強、果斷且具競爭心。",
+                I: "影響型：熱情、善於社交且具說服力。",
+                S: "穩健型：有耐性、可靠且追求穩定。",
+                C: "分析型：精確、重視邏輯且自律嚴謹。"
+            };
 
-            document.getElementById('primary-type').innerText = `${maxType} 型`;
-            document.getElementById('primary-desc').innerText = typeDescriptions[maxType];
+            document.getElementById('primary-type').innerText = maxType;
+            document.getElementById('primary-desc').innerText = descriptions[maxType];
+            document.getElementById('result-modal').classList.remove('hidden');
 
-            // Fill Table
-            const tbody = document.getElementById('score-table-body');
-            tbody.innerHTML = types.map((t, i) => `
-                <tr class="hover:bg-gray-50">
-                    <td class="py-3 font-bold text-gray-700">${t}</td>
-                    <td class="py-3 font-medium text-green-600">+${scores[t].m}</td>
-                    <td class="py-3 font-medium text-red-600">-${scores[t].l}</td>
-                    <td class="py-3 font-bold text-blue-800">${netScores[i]}</td>
-                </tr>
-            `).join('');
-
-            // Draw Chart
-            const ctx = document.getElementById('resultChart').getContext('2d');
-            if (chartInstance) chartInstance.destroy();
-
-            chartInstance = new Chart(ctx, {
-                type: 'bar',
+            new Chart(document.getElementById('resultChart'), {
+                type: 'radar',
                 data: {
-                    labels: ['D (支配)', 'I (影響)', 'S (穩健)', 'C (分析)'],
-                    datasets: [
-                        {
-                            label: '最符合',
-                            data: [scores.D.m, scores.I.m, scores.S.m, scores.C.m],
-                            backgroundColor: '#22c55e',
-                            borderRadius: 4
-                        },
-                        {
-                            label: '最不符',
-                            data: [scores.D.l, scores.I.l, scores.S.l, scores.C.l],
-                            backgroundColor: '#ef4444',
-                            borderRadius: 4
-                        }
-                    ]
+                    labels: ['D支配', 'I影響', 'S穩健', 'C分析'],
+                    datasets: [{
+                        label: '得分特徵',
+                        data: net,
+                        backgroundColor: 'rgba(37, 99, 235, 0.15)',
+                        borderColor: '#2563eb',
+                        borderWidth: 2,
+                        pointBackgroundColor: '#2563eb'
+                    }]
                 },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    scales: {
-                        y: { beginAtZero: true, max: 24, grid: { color: '#f3f4f6' } },
-                        x: { grid: { display: false } }
-                    },
-                    plugins: {
-                        legend: { position: 'top', align: 'end' }
-                    }
+                options: { 
+                    scales: { r: { ticks: { display: false }, suggestMin: -5 } },
+                    plugins: { legend: { display: false } }
                 }
             });
         }
 
-        function closeModal() {
-            document.getElementById('result-modal').classList.add('hidden');
-            document.getElementById('result-modal').classList.remove('flex');
-        }
-
-        function resetQuiz() {
-            if(confirm('確定要重新開始嗎？')) {
-                answers = new Array(questions.length).fill(null).map(() => ({ most: null, least: null }));
-                init();
-                closeModal();
-                window.scrollTo(0, 0);
-            }
-        }
-
-        // Initialize
+        function closeModal() { document.getElementById('result-modal').classList.add('hidden'); }
         init();
     </script>
 </body>
