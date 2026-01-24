@@ -172,10 +172,10 @@
                 s[questions[idx].options[ans.least].v].l++;
                 
                 // 建立明細紀錄 HTML
-                let line = `<div class="pb-1 border-b border-slate-200/50 last:border-0"><span class="text-slate-400 mr-2">Q${idx+1}</span>`;
+                let line = `<div class="pb-1 border-b border-slate-200/50 last:border-0"><span class="text-slate-400 mr-0.5">${idx+1}</span>`;
                 if (idx < 9)  line += `&nbsp;&nbsp;`;
                 questions[idx].options.forEach((opt, oIdx) => {
-                    line += `<span class="mr-2">${opt.t}`;
+                    line += `<span class="inline-block">${opt.t}`;
                     if (ans.most === oIdx) {
                         line += `<span class="summary-tag tag-m">M</span>`;
                     } else if (ans.least === oIdx) {
